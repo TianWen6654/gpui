@@ -95,8 +95,18 @@ jobs:
           "ARCHIVE_SHA=$archiveSha" | Out-File -FilePath $env:GITHUB_ENV -Append
           Write-Host "Packaged $tag (archive sha256: $archiveSha)"
 
+      - name: Save compiled shaders for fork CI
+        if: github.event.repository.fork && vars.ENABLE_SHADER_RELEASES != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaders-${{ runner.os }}
+          path: |
+            ${{ env.ARCHIVE }}
+            ${{ env.ARCHIVE }}.sha256
+          if-no-files-found: error
+
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event.repository.fork != true || vars.ENABLE_SHADER_RELEASES == 'true')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -175,8 +185,18 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "Packaged $tag (archive sha256: $archive_sha)"
 
+      - name: Save compiled shaders for fork CI
+        if: github.event.repository.fork && vars.ENABLE_SHADER_RELEASES != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaders-${{ runner.os }}
+          path: |
+            ${{ env.ARCHIVE }}
+            ${{ env.ARCHIVE }}.sha256
+          if-no-files-found: error
+
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event.repository.fork != true || vars.ENABLE_SHADER_RELEASES == 'true')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
